@@ -1,0 +1,59 @@
+name: Testserver Simulation
+
+on:
+  workflow_dispatch:
+    inputs:
+      TESTSERVER_IMAGE_SHA:
+        description: 'Testserver image SHA to use for testing'
+        required: false
+        type: string
+        default: 'latest'
+      TESTSERVER_IMAGE_PUBLISH:
+        description: 'Whether to publish the image as latest after successful tests'
+        required: false
+        type: string
+        default: 'false'
+
+jobs:
+  simulate-testserver:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Display testserver configuration
+        run: |
+          echo "🐳 Testserver Configuration:"
+          echo "Image SHA: ${{ inputs.TESTSERVER_IMAGE_SHA }}"
+          echo "Publish as latest: ${{ inputs.TESTSERVER_IMAGE_PUBLISH }}"
+          
+      - name: Simulate pulling testserver image
+        run: |
+          echo "📥 Pulling testserver image..."
+          echo "docker pull gcr.io/zeit-main/testserver:${{ inputs.TESTSERVER_IMAGE_SHA }}"
+          sleep 2
+          echo "✅ Image pulled successfully"
+          
+      - name: Simulate running tests
+        run: |
+          echo "🧪 Running testserver tests..."
+          echo "Starting containers..."
+          sleep 3
+          echo "Running test suite..."
+          sleep 5
+          echo "✅ All tests passed!"
+          
+      - name: Simulate publishing (if enabled)
+        if: ${{ inputs.TESTSERVER_IMAGE_PUBLISH == 'true' }}
+        run: |
+          echo "📤 Publishing image as latest..."
+          echo "docker tag gcr.io/zeit-main/testserver:${{ inputs.TESTSERVER_IMAGE_SHA }} gcr.io/zeit-main/testserver:latest"
+          echo "docker push gcr.io/zeit-main/testserver:latest"
+          sleep 2
+          echo "✅ Image published as latest"
+          
+      - name: Summary
+        run: |
+          echo "## Testserver Workflow Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Image SHA**: ${{ inputs.TESTSERVER_IMAGE_SHA }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Published as latest**: ${{ inputs.TESTSERVER_IMAGE_PUBLISH }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: Success ✅" >> $GITHUB_STEP_SUMMARY

@@ -1,0 +1,54 @@
+name: Test Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Test message to display'
+        required: false
+        default: 'Hello from GitHub Actions!'
+      environment:
+        description: 'Environment to deploy to'
+        required: false
+        default: 'development'
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+jobs:
+  test-job:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Display workflow info
+        run: |
+          echo "🚀 Workflow triggered!"
+          echo "Repository: ${{ github.repository }}"
+          echo "Branch: ${{ github.ref }}"
+          echo "Triggered by: ${{ github.actor }}"
+          echo "Event: ${{ github.event_name }}"
+          
+      - name: Display inputs
+        run: |
+          echo "📝 Workflow inputs:"
+          echo "Message: ${{ inputs.message }}"
+          echo "Environment: ${{ inputs.environment }}"
+          
+      - name: Simulate work
+        run: |
+          echo "⚙️ Simulating deployment to ${{ inputs.environment }}..."
+          sleep 5
+          echo "✅ Deployment simulation complete!"
+          
+      - name: Summary
+        run: |
+          echo "## Workflow Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Message**: ${{ inputs.message }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: ${{ inputs.environment }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Status**: Success ✅" >> $GITHUB_STEP_SUMMARY
